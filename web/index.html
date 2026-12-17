@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;0,900;1,800&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--sun:#ffb347;--hot:#ff4d6d;--teal:#2ec4b6;--ink:#fff8ee;--dim:#d9c9d6;--glass:rgba(24,14,36,.62);--t:max(12px,env(safe-area-inset-top));--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom))}
+:root{color-scheme:dark;--sun:#ffb347;--hot:#ff4d6d;--teal:#2ec4b6;--ink:#fff8ee;--dim:#d9c9d6;--glass:rgba(24,14,36,.74);--t:max(12px,env(safe-area-inset-top));--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(12px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1838;color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -26,14 +26,14 @@ button:disabled{opacity:.4;cursor:default}
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
-.panel{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;padding:10px 14px}
+.panel{background:var(--glass);border-radius:14px;padding:10px 14px}
 #crewbox{position:absolute;top:var(--t);left:var(--l);max-width:46vw}
 #crewbox .lbl{font-size:13px;color:var(--dim)}
 #crewbox .lbl b{color:var(--ink);font-size:16px}
 #dots{display:flex;gap:6px;margin:6px 0 4px}
 #dots i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:block}
 #next{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#timer{position:absolute;top:var(--t);left:50%;transform:translateX(-50%);font:900 44px/1 Rubik,system-ui;text-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:.5px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 20px 8px;border-radius:16px;border-bottom:3px solid var(--sun);font-variant-numeric:tabular-nums}
+#timer{position:absolute;top:var(--t);left:50%;transform:translateX(-50%);font:900 44px/1 Rubik,system-ui;text-shadow:0 3px 0 rgba(0,0,0,.35);letter-spacing:.5px;background:var(--glass);padding:6px 20px 8px;border-radius:16px;border-bottom:3px solid var(--sun);font-variant-numeric:tabular-nums}
 #timer.low{color:var(--hot);animation:pulse .5s infinite alternate}
 #lvl{position:absolute;top:calc(var(--t) + 64px);text-shadow:0 1px 3px rgba(0,0,0,.6);font-weight:700;left:50%;transform:translateX(-50%);font-size:13px;color:var(--dim)}
 @keyframes pulse{to{transform:translateX(-50%) scale(1.08)}}
@@ -48,7 +48,7 @@ button:disabled{opacity:.4;cursor:default}
 #map{position:absolute;left:var(--l);bottom:var(--b);width:168px;height:168px;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.4)}
 #speed{position:absolute;right:var(--r);bottom:var(--b);width:132px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:radial-gradient(circle,rgba(24,14,36,.72) 60%,rgba(24,14,36,0) 62%);border-radius:50%}
 #gauge{position:absolute;inset:0;border-radius:50%;--p:0;background:conic-gradient(from 225deg,var(--sun) calc(var(--p)*270deg),rgba(255,255,255,.14) 0 270deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 60%,#000 61%,#000 70%,transparent 71%)}
-#turbo{position:fixed;inset:0;pointer-events:none;display:none;box-shadow:inset 0 0 130px 34px rgba(255,95,162,.55),inset 0 0 40px 8px rgba(255,210,63,.5);animation:turbo .35s infinite alternate;z-index:3}
+#turbo{position:fixed;inset:0;pointer-events:none;display:none;box-shadow:inset 0 0 130px 34px rgba(255,95,162,.55),inset 0 0 40px 8px rgba(255,210,63,.5);animation:turbo .35s infinite alternate;z-index:3;will-change:opacity}
 #turbo.on{display:block}
 @keyframes turbo{from{opacity:.55}to{opacity:1}}
 #turboT{position:absolute;top:calc(var(--t) + 96px);left:50%;transform:translateX(-50%);font:900 20px Rubik,system-ui;color:#2a0d1c;background:linear-gradient(90deg,#ffd23f,#ff5fa2);padding:6px 16px;border-radius:12px;display:none;white-space:nowrap;box-shadow:0 0 24px rgba(255,95,162,.7)}
@@ -69,13 +69,13 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes fxpulse{to{opacity:.5}}
 #wstat .wbar{height:7px;border-radius:4px;background:rgba(0,0,0,.3);margin-top:6px;overflow:hidden}
 #wstat .wbar i{display:block;height:100%;width:100%;background:#fff;border-radius:4px}
-#seenFx{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
+#seenFx{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;will-change:opacity}
 #seenFx.on{opacity:1;box-shadow:inset 0 0 60px 4px rgba(255,30,70,.45);animation:fxpulse .5s infinite alternate}
 #seenFx.hid{opacity:1;box-shadow:inset 0 0 70px 4px rgba(46,230,214,.3)}
 #hmsg{font-size:12px;font-weight:700;margin-top:4px;min-height:15px}
 #limp{position:absolute;bottom:calc(22% + 46px);left:50%;transform:translateX(-50%);font:900 18px Rubik,system-ui;color:#1a0f22;background:#ff8c42;padding:6px 14px;border-radius:10px;display:none;white-space:nowrap}
 #limp span{font-weight:500;font-size:14px}
-#radio{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:14px;padding:6px;pointer-events:auto;max-width:min(360px,52vw)}
+#radio{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--glass);border-radius:14px;padding:6px;pointer-events:auto;max-width:min(360px,52vw)}
 #radio button{min-height:40px;width:40px;padding:0;font-size:14px;background:rgba(255,255,255,.12);color:#fff;border-radius:10px}
 #radio .rm{min-width:0;flex:1;padding:0 6px;line-height:1.25;cursor:pointer}
 #radio .rm b{color:var(--sun);font-weight:900}
@@ -369,15 +369,17 @@ function initFX(){try{if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.S
 function draw(){if(composer&&QL.fx)composer.render();else renderer.render(scene,camera)}
 addEventListener('resize',resize);resize();
 // graphics quality: auto steps down when the frame rate drops
-const QUAL={high:{name:'High',pr:1.5,sh:2048,far:380,vis:140,peds:110,traffic:46,shadows:true,fx:true},med:{name:'Medium',pr:1.1,sh:1024,far:300,vis:105,peds:80,traffic:34,shadows:true,fx:true},low:{name:'Low',pr:.8,sh:512,far:230,vis:80,peds:50,traffic:24,shadows:false,fx:false}};
+const QUAL={high:{name:'High',pr:1.5,sh:2048,far:380,vis:140,peds:110,traffic:46,shadows:true,fx:true},med:{name:'Medium',pr:1.1,sh:1024,far:300,vis:105,peds:80,traffic:34,shadows:true,fx:true},light:{name:'Light',pr:1,sh:512,far:280,vis:100,peds:70,traffic:30,shadows:false,fx:true},low:{name:'Low',pr:.8,sh:512,far:230,vis:80,peds:50,traffic:24,shadows:false,fx:false}};
 let QMODE='auto';try{QMODE=localStorage.getItem('carabs-q')||'auto'}catch(e){}
-let QL=QUAL[QMODE==='auto'?'med':QMODE],QA={t:0,n:0,cool:3};
+// Auto remembers the step it settled on last time, so a slower laptop does not start every visit too heavy
+let QAUTO='med';try{const a=localStorage.getItem('carabs-qa');if(QUAL[a])QAUTO=a}catch(e){}
+let QL=QUAL[QMODE==='auto'?QAUTO:QMODE],QA={t:0,n:0,cool:2};
 function applyQ(){renderer.setPixelRatio(Math.min(devicePixelRatio,QL.pr));resize();if(typeof sun!=='undefined'){sun.castShadow=QL.shadows;sun.shadow.mapSize.set(QL.sh,QL.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   if(typeof FAR!=='undefined'){FAR=QL.far;scene.fog.near=FAR*.3;scene.fog.far=FAR-10}}
-function autoQ(dt){if(QMODE!=='auto'||G.mode!=='play')return;QA.t+=dt;QA.n++;if((QA.cool-=dt)>0||QA.t<2.5)return;const avg=QA.t/QA.n;QA.t=0;QA.n=0;
-  const order=['low','med','high'],k=order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL));
-  if(avg>1/40&&k>0){QL=QUAL[order[k-1]];applyQ();QA.cool=4;pop('Graphics: '+QL.name,'Adjusted automatically for smoother play','#9ad1ff')}
-  else if(avg<1/75&&k<2&&!QA.up){QL=QUAL[order[k+1]];applyQ();QA.cool=6;QA.up=1}}
+function autoQ(dt){if(QMODE!=='auto'||G.mode!=='play')return;QA.t+=dt;QA.n++;if((QA.cool-=dt)>0||QA.t<2)return;const avg=QA.t/QA.n;QA.t=0;QA.n=0;
+  const order=['low','light','med','high'],k=order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL)),keep=()=>{try{localStorage.setItem('carabs-qa',order[order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL))])}catch(e){}};
+  if(avg>1/50&&k>0){QL=QUAL[order[k-1]];applyQ();keep();QA.cool=3;pop('Graphics: '+QL.name,'Adjusted automatically for smoother play','#9ad1ff')}
+  else if(avg<1/75&&k<3&&!QA.up){QL=QUAL[order[k+1]];applyQ();keep();QA.cool=6;QA.up=1}}
 
 // sky
 const sky=(()=>{const g=new THREE.SphereGeometry(900,32,16),p=g.attributes.position,col=[],a=C('#ffb27e'),b=C('#e0607e'),t=C('#2b2052'),tmp=new THREE.Color();
@@ -1873,7 +1875,7 @@ menuInfo();
 // ---------- loop ----------
 stream(0,true);setPedCount(QL.peds);setTrafficCount(QL.traffic);
 $('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QUAL[QMODE].name);
-$('qBtn').onclick=()=>{const o=['auto','high','med','low'];QMODE=o[(o.indexOf(QMODE)+1)%4];try{localStorage.setItem('carabs-q',QMODE)}catch(e){}QL=QUAL[QMODE==='auto'?'med':QMODE];QA.up=0;applyQ();$('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QL.name)};
+$('qBtn').onclick=()=>{const o=['auto','high','med','light','low'];QMODE=o[(o.indexOf(QMODE)+1)%5];try{localStorage.setItem('carabs-q',QMODE)}catch(e){}QL=QUAL[QMODE==='auto'?QAUTO:QMODE];QA.up=0;applyQ();$('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QL.name)};
 let last=performance.now();
 function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;if(rdt<.5)autoQ(rdt);if(G.mode!=='paused')update(dt);else{radioTick();audioUpdate()}draw();requestAnimationFrame(frame)}
 function exportCity(){const r2=v=>Math.round(v*100)/100,mats=(b,n,col)=>{const a=b.P[n],out=[];if(!a)return out;for(let k=0;k<a.length;k+=16){if(!a[k+15])continue;const o=[r2(a[k+12]),r2(a[k+13]),r2(a[k+14]),r2(Math.atan2(a[k+8],a[k+10]))];if(col){const c=b.Pc[n],i=k/16*3;o.push('#'+new THREE.Color(c[i],c[i+1],c[i+2]).convertLinearToSRGB().getHexString())}out.push(o)}return out};
