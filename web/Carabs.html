@@ -167,7 +167,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;margin-inline-end:4px;bo
     <button id="newBtn" class="ghost dbtn" style="display:none"></button>
     </div>
     <div class="row"><button id="garageBtn" class="ghost">Garage</button><button id="howBtn" class="ghost">How to play</button><button id="qBtn" class="ghost">Graphics: Auto</button></div>
-    <small id="menuInfo"></small><small id="liveNote"></small><small id="gpuNote" style="display:none;max-width:60ch;opacity:.75"></small>
+    <small id="menuInfo"></small><small id="liveNote"></small><small id="gpuNote" style="display:none;max-width:64ch;background:rgba(20,20,60,.78);color:#fff;padding:8px 14px;border-radius:10px;line-height:1.45"></small>
   </div>
 </div>
 <div id="howBox"><div class="card">
@@ -1879,7 +1879,7 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
   for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{TK[k]=false;b.classList.remove('on')})});
 menuInfo();
 // a browser drawing without the graphics chip is the usual reason for a slow game: say so on the main screen
-try{const gl=renderer.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info'),nm=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';if(SOFT||/Basic Render|SwiftShader|llvmpipe|Software/i.test(nm)){const n=$('gpuNote');n.textContent='Compatibility mode: no graphics chip found, so the picture is simplified to keep the game smooth.';n.style.display='block'}}catch(e){}
+try{const gl=renderer.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info'),nm=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';if(SOFT||/Basic Render|SwiftShader|llvmpipe|Software/i.test(nm)){const n=$('gpuNote');n.innerHTML='<b>Low picture quality?</b> Your browser is drawing without the graphics chip, so the picture is simplified to stay smooth.<br>For full quality in Chrome or Edge: Settings &rarr; System &rarr; turn on <b>"Use graphics acceleration when available"</b> &rarr; restart the browser.';n.style.display='block'}}catch(e){}
 
 // ---------- loop ----------
 stream(0,true);setPedCount(QL.peds);setTrafficCount(QL.traffic);
