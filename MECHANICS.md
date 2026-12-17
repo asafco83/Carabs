@@ -5,7 +5,7 @@ Carabs is a browser game: `web/Carabs.html`, double-click to play.
 ## Game mechanics
 
 * Three difficulty levels, chosen on the level start screen before every level (harder pays more: pay ×0.75 / ×1 / ×1.5): Shway Shway (Easy), Yalla Yalla (Medium, default), Allah Yustur (Hard). They change the time given, damage taken, how fast heat builds and fades, and how many, how fast and how aggressive the police are. Hard pays 30% more, Easy 20% less.
-* Timed run: pick up your Carabs in order. The clock for each stretch is worked out from how far it really is along the streets, plus spare seconds (8 / 5 / 3.5 by difficulty). Each level asks for a slightly higher average speed than the one before (Medium: 9 m/s on level 1, about 12.8 by level 40).
+* Timed run: pick up your Carabs in order. The clock for each stretch is worked out from how far it really is along the streets, plus spare seconds (8 / 3.5 / 2.5 by difficulty). Each level asks for a slightly higher average speed than the one before (Medium: 9 m/s on level 1, about 12.8 by level 40).
 * Parked cars are cleared from around every pickup and the destination.
 * Carmuta Boost: women under a pink light give 7 seconds of extra speed (40% faster, no damage). They jump into the car and disappear inside; they do not count as Carabs.
 * You count as 1; each Carab makes the car slightly heavier.
