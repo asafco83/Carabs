@@ -1,0 +1,45 @@
+import sys, threading, http.server, functools, os
+from playwright.sync_api import sync_playwright
+ROOT='/home/claude/carabs'
+H=functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+H.log_message=lambda *a: None
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',8765),H)
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+three=open('/home/claude/test/node_modules/three/build/three.min.js','rb').read()
+out='/home/claude/test/shots'; os.makedirs(out,exist_ok=True)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    pg=b.new_page(viewport={'width':1280,'height':760})
+    errs=[]
+    pg.on('console',lambda m: errs.append(m.type+': '+m.text) if m.type in('error','warning') else None)
+    pg.on('pageerror',lambda e: errs.append('PAGEERR: '+str(e)))
+    pg.route('**/three.min.js',lambda r: r.fulfill(body=three,content_type='application/javascript'))
+    pg.route('**/examples/js/**',lambda r: r.fulfill(body=open('/home/claude/test/node_modules/three/examples/js/'+r.request.url.split('/examples/js/')[1],'rb').read(),content_type='application/javascript'))
+    pg.route('**fonts.g*/**',lambda r: r.abort())
+    pg.route('**radio-browser.info/**',lambda r: r.abort())
+    pg.route(lambda u: any(h in u for h in ['zeno.fm','nrjaudio','radioca.st','itworkscdn','radiojar','infomaniak','autopo.st','sawtelghad','peamux','melege']),lambda r: r.abort())
+    pg.goto('http://127.0.0.1:8765/index.html?test')
+    pg.wait_for_timeout(1500)
+    def step(n,dt=1/30): pg.evaluate(f"()=>{{for(let i=0;i<{n};i++)__g.update({dt});__g.render()}}")
+    print('init errors so far:',[e for e in errs if 'GPU stall' not in e and 'Failed to load' not in e][:5])
+    print(pg.evaluate("()=>({edges:__g.EDGES.length,roads:__g.ROADS.length,feats:__g.FEATURES.length,hw:__g.HWP.length,q:__g.QL.name})"))
+    pg.screenshot(path=out+'/o_menu.png')
+    pg.evaluate("()=>__g.startLevel()");pg.evaluate("()=>__g.goIntro()")
+    step(3);pg.screenshot(path=out+'/o_start.png')
+    pg.evaluate("()=>{__g.K.w=true}");step(90);pg.evaluate("()=>{__g.K.w=false}")
+    print('after drive',pg.evaluate("()=>({x:__g.player.x|0,z:__g.player.z|0,hp:__g.G.health|0,mode:__g.G.mode})"))
+    pg.screenshot(path=out+'/o_drive.png')
+    pg.evaluate("()=>{const p=__g.player,c=__g.camera;c.position.set(p.x+90,140,p.z-120);c.lookAt(p.x,0,p.z+40);__g.render()}");pg.screenshot(path=out+'/o_aerial.png')
+    t=__import__('time').time();step(300);print('300 frames',round(__import__('time').time()-t,2))
+    print(pg.evaluate("()=>{const r=__g.renderer.info;return {calls:r.render.calls,tris:r.render.triangles}}"))
+    print('traffic ok',pg.evaluate("()=>__g.traffic.filter(t=>isFinite(t.x)&&isFinite(t.z)).length+'/'+__g.traffic.length"))
+    print('peds ok',pg.evaluate("()=>__g.peds.filter(p=>isFinite(p.g.position.x)).length"))
+    # crew pickup + finish
+    for i in range(4):
+        pg.evaluate("()=>{const c=__g.crew[__g.G.crewIdx];if(!c)return;const p=__g.player;p.x=c.x;p.z=c.z-3;p.h=0;p.vx=0;p.vz=5}");step(30)
+    pg.evaluate("()=>{__g.G.time=60;__g.G.health=90;const f=__g.finish,p=__g.player;p.x=f.x;p.z=f.z;p.vx=p.vz=0}");step(2)
+    print('end',pg.evaluate("()=>[__g.G.mode,__g.G.crewIdx,document.getElementById('ovT').textContent]"))
+    pg.evaluate("()=>{const l=__g.landmark,c=__g.camera;c.position.set(l.x+30,30,l.z+30);c.lookAt(l.x,4,l.z);__g.render()}");pg.screenshot(path=out+'/o_landmark.png')
+    print('\n'.join(e for e in errs if 'GPU stall' not in e and 'Failed to load' not in e)[:1500])
+    b.close()
+srv.shutdown()
