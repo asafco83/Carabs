@@ -167,7 +167,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;margin-inline-end:4px;bo
     <button id="newBtn" class="ghost dbtn" style="display:none"></button>
     </div>
     <div class="row"><button id="garageBtn" class="ghost">Garage</button><button id="howBtn" class="ghost">How to play</button><button id="qBtn" class="ghost">Graphics: Auto</button></div>
-    <small id="menuInfo"></small><small id="liveNote"></small>
+    <small id="menuInfo"></small><small id="liveNote"></small><small id="gpuNote" style="display:none;max-width:60ch;background:#c81d4e;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700"></small>
   </div>
 </div>
 <div id="howBox"><div class="card">
@@ -369,7 +369,7 @@ function initFX(){try{if(!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.S
 function draw(){if(composer&&QL.fx)composer.render();else renderer.render(scene,camera)}
 addEventListener('resize',resize);resize();
 // graphics quality: auto steps down when the frame rate drops
-const QUAL={high:{name:'High',pr:1.5,sh:2048,far:380,vis:140,peds:110,traffic:46,shadows:true,fx:true},med:{name:'Medium',pr:1.1,sh:1024,far:300,vis:105,peds:80,traffic:34,shadows:true,fx:true},light:{name:'Light',pr:1,sh:512,far:280,vis:100,peds:70,traffic:30,shadows:false,fx:true},low:{name:'Low',pr:.8,sh:512,far:230,vis:80,peds:50,traffic:24,shadows:false,fx:false}};
+const QUAL={high:{name:'High',pr:1.5,sh:2048,far:380,vis:140,peds:110,traffic:46,shadows:true,fx:true},med:{name:'Medium',pr:1.1,sh:1024,far:300,vis:105,peds:80,traffic:34,shadows:true,fx:true},light:{name:'Light',pr:1,sh:512,far:280,vis:100,peds:70,traffic:30,shadows:false,fx:true},low:{name:'Low',pr:.8,sh:512,far:230,vis:80,peds:50,traffic:24,shadows:false,fx:false},min:{name:'Lowest',pr:.55,sh:512,far:170,vis:60,peds:28,traffic:14,shadows:false,fx:false}};
 let QMODE='auto';try{QMODE=localStorage.getItem('carabs-q')||'auto'}catch(e){}
 // Auto remembers the step it settled on last time, so a slower laptop does not start every visit too heavy
 let QAUTO='med';try{const a=localStorage.getItem('carabs-qa');if(QUAL[a])QAUTO=a}catch(e){}
@@ -377,9 +377,9 @@ let QL=QUAL[QMODE==='auto'?QAUTO:QMODE],QA={t:0,n:0,cool:2};
 function applyQ(){renderer.setPixelRatio(Math.min(devicePixelRatio,QL.pr));resize();if(typeof sun!=='undefined'){sun.castShadow=QL.shadows;sun.shadow.mapSize.set(QL.sh,QL.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   if(typeof FAR!=='undefined'){FAR=QL.far;scene.fog.near=FAR*.3;scene.fog.far=FAR-10}}
 function autoQ(dt){if(QMODE!=='auto'||G.mode!=='play')return;QA.t+=dt;QA.n++;if((QA.cool-=dt)>0||QA.t<2)return;const avg=QA.t/QA.n;QA.t=0;QA.n=0;
-  const order=['low','light','med','high'],k=order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL)),keep=()=>{try{localStorage.setItem('carabs-qa',order[order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL))])}catch(e){}};
+  const order=['min','low','light','med','high'],k=order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL)),keep=()=>{try{localStorage.setItem('carabs-qa',order[order.indexOf(Object.keys(QUAL).find(x=>QUAL[x]===QL))])}catch(e){}};
   if(avg>1/50&&k>0){QL=QUAL[order[k-1]];applyQ();keep();QA.cool=3;pop('Graphics: '+QL.name,'Adjusted automatically for smoother play','#9ad1ff')}
-  else if(avg<1/75&&k<3&&!QA.up){QL=QUAL[order[k+1]];applyQ();keep();QA.cool=6;QA.up=1}}
+  else if(avg<1/75&&k<4&&!QA.up){QL=QUAL[order[k+1]];applyQ();keep();QA.cool=6;QA.up=1}}
 
 // sky
 const sky=(()=>{const g=new THREE.SphereGeometry(900,32,16),p=g.attributes.position,col=[],a=C('#ffb27e'),b=C('#e0607e'),t=C('#2b2052'),tmp=new THREE.Color();
@@ -1871,11 +1871,13 @@ document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();TK[k]=true;b.classList.add('on');audioInit()});
   for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{TK[k]=false;b.classList.remove('on')})});
 menuInfo();
+// a browser drawing without the graphics chip is the usual reason for a slow game: say so on the main screen
+try{const gl=renderer.getContext(),di=gl.getExtension('WEBGL_debug_renderer_info'),nm=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)):'';if(/Basic Render|SwiftShader|llvmpipe|Software/i.test(nm)){const n=$('gpuNote');n.textContent='Your browser is drawing this game without your graphics chip, so it will run slowly. In Chrome: Settings, System, turn on "Use graphics acceleration when available", then restart Chrome.';n.style.display='block'}}catch(e){}
 
 // ---------- loop ----------
 stream(0,true);setPedCount(QL.peds);setTrafficCount(QL.traffic);
 $('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QUAL[QMODE].name);
-$('qBtn').onclick=()=>{const o=['auto','high','med','light','low'];QMODE=o[(o.indexOf(QMODE)+1)%5];try{localStorage.setItem('carabs-q',QMODE)}catch(e){}QL=QUAL[QMODE==='auto'?QAUTO:QMODE];QA.up=0;applyQ();$('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QL.name)};
+$('qBtn').onclick=()=>{const o=['auto','high','med','light','low','min'];QMODE=o[(o.indexOf(QMODE)+1)%6];try{localStorage.setItem('carabs-q',QMODE)}catch(e){}QL=QUAL[QMODE==='auto'?QAUTO:QMODE];QA.up=0;applyQ();$('qBtn').textContent='Graphics: '+(QMODE==='auto'?'Auto':QL.name)};
 let last=performance.now();
 function frame(now){const rdt=(now-last)/1000,dt=Math.min(.05,rdt);last=now;if(rdt<.5)autoQ(rdt);if(G.mode!=='paused')update(dt);else{radioTick();audioUpdate()}draw();requestAnimationFrame(frame)}
 if(TEST){window.__g={addHeat,RB,SPIKES,HELI,mapBase,stream,EDGES,NODES,ROADS,HWP,FEATURES,get QL(){return QL},get landmark(){return landmark},setLandmark,DEST,setMood,goIntro,openRadio,STATIONS,RADIO,tune,get AC(){return AC},DEB,DYN,blocks,get traffic(){return traffic},GARAGES,damage,ALLB,POOLS,scene,renderer,camera,G,K,startLevel,update,render:()=>draw(),get player(){return player},get crew(){return crew},cops,peds,finish,traffic,SAVE,endGame,renderGarage}}
