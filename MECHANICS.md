@@ -34,3 +34,4 @@ Bloom and colour grade, quality presets, title screen with logo, a hand-built la
 * Progress (level, credits, cars, upgrades, looks, difficulty) is kept in the browser (localStorage key `carabs-save`) and survives a refresh. A returning player sees "Kammel!" (Continue · Level N) and "Min el Awwal" (New game, asks "Akeed?" once before wiping); a new player sees "Yalla!".
 * Garage has three tabs (Cars, Upgrades, Looks) so nothing needs a long scroll; Drive and Back stay at the bottom.
 * Graphics quality: Auto (default), High, Medium, Light, Low, Lowest. A red notice on the main screen appears when the browser is drawing without the graphics chip. Auto steps down when the game runs below 50 frames a second and remembers the step for next time.
+* No graphics chip: the game detects it, starts on Lowest and tunes the picture resolution by itself to stay smooth; a small "Compatibility mode" line shows on the main screen.

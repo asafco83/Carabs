@@ -3,6 +3,6 @@
     "site": "playcarabs",
     "public": "web",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "headers": [ { "source": "**/*.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ]
+    "headers": [ { "source": "**", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ]
   }
 }
